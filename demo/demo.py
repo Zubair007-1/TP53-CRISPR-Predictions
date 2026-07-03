@@ -31,8 +31,32 @@ Execution time for the demo should be 10 to 12 seconds on an average computer.
 """
 
 import pypipegraph2 as ppg
-ppg.replace_ppg1()
+#ppg.replace_ppg1()
 import pandas as pd
+import pandas as pd
+def get_barcode_df():
+    """A manual replacement for the broken mmdemultiplex.get_barcode_df function."""
+    data = {
+        'construct': [
+            'Exon4_5_WT', 'Exon4_5_P_11', 'Exon4_5_E_11',
+            'Exon4_5_WT', 'Exon4_5_P_11', 'Exon4_5_E_11'
+        ],
+        'rep': [1, 1, 1, 2, 2, 2],
+        'sample_name': [
+            'ex5_d1_r1', 'ex5_d2_r1', 'ex5_d3_r1',
+            'ex5_d1_r2', 'ex5_d2_r2', 'ex5_d3_r2'
+        ],
+        'primer_barcode': [
+            'ACGC', 'GTCA', 'TGTA', 'ACGC', 'GTCA', 'TGTA'
+        ],
+        'sequencing_barcode': [
+            'GCTT', 'CGAT', 'GCAT', 'TGCG', 'TAGC', 'ATCG'
+        ]
+    }
+    df = pd.DataFrame(data)
+    df['construct_rep'] = df['construct'] + '_' + df['rep'].astype(str)
+    df.set_index('sample_name', inplace=True)
+    return df
 import re
 import subprocess
 import mbf
@@ -42,7 +66,7 @@ import mmdemultiplex
 from pypipegraph2 import Job
 from typing import List, Dict, Callable
 from pathlib import Path
-from mmdemultiplex import get_barcode_df
+#from mmdemultiplex.barcode_df import get_barcode_df
 from counting_sequences import ngmerge
 
 ########################
@@ -192,4 +216,5 @@ sequence_counter.combine(
 # run the pipegraph
 ###################
 
-ppg.run()
+if __name__ == "__main__":
+    ppg.run()
